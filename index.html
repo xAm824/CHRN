@@ -905,6 +905,9 @@
         if (q && p.title.toLowerCase().indexOf(q) === -1 && (p.subInfo || "").toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
+            list.sort(function (a, b) {
+        return Number(b.inStock) - Number(a.inStock);
+      });
 
       if (!list.length) {
         catEl.innerHTML = "<div class='info-card' style='text-align:center;color:#6B7280;font-size:13px;'>По вашему запросу товаров пока нет</div>";
