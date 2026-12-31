@@ -115,51 +115,58 @@
     }
     .flash-bar.visible { display: flex; }
 
-    /* Список товаров: фото строго в левом углу */
-    .catalog { display: flex; flex-direction: column; gap: 10px; }
+       /* Сетка товаров: 2 колонки + 1 крупная главная карточка */
+    .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 10px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: stretch;
+      padding: 8px; box-shadow: var(--shadow); display: flex; flex-direction: column;
       cursor: pointer; transition: transform 0.15s;
     }
     .card:active { transform: scale(0.985); }
     .card.flash-card {
-      background: linear-gradient(135deg, #FFFFFF 0%, #FEF2F2 100%);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FEF2F2 100%);
       border: 1.5px solid rgba(239, 68, 68, 0.45);
     }
 
+    /* Крупная главная карточка на всю ширину (2 колонки) */
+    .card.featured-card { grid-column: 1 / -1; padding: 10px; }
+    .card.featured-card .card-media { aspect-ratio: 16 / 10; }
+    .card.featured-card .card-title { font-size: 16px; }
+    .card.featured-card .price { font-size: 18px; }
+
     .card-media {
-      position: relative; width: 96px; min-height: 112px; border-radius: 12px;
-      overflow: hidden; background: var(--media); flex-shrink: 0;
+      position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 12px;
+      overflow: hidden; background: var(--media); margin-bottom: 8px;
       display: flex; align-items: center; justify-content: center;
     }
     .card-media img { width: 100%; height: 100%; object-fit: cover; }
-    .no-photo { font-size: 10px; color: var(--muted); font-weight: 600; text-align: center; padding: 4px; }
+    .no-photo { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; padding: 4px; }
 
     .badge-left {
-      position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 700;
-      color: #fff; background: var(--text); padding: 2px 6px; border-radius: 6px;
+      position: absolute; top: 7px; left: 7px; font-size: 9.5px; font-weight: 700;
+      color: #fff; background: var(--text); padding: 3px 7px; border-radius: 7px;
     }
     .badge-left.flash { background: var(--danger); }
     .badge-left.soon { background: #6B7280; }
 
     .card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
-    .card-title { font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .card-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+    .card-title { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .fav-btn { font-size: 15px; color: var(--muted); padding: 0 2px; flex-shrink: 0; }
     .fav-btn.on { color: var(--danger); }
 
-    .card-sub { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .saving-line { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+    .card-sub { font-size: 11px; color: var(--muted); margin: 3px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saving-line { font-size: 10.5px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
 
-    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
-    .price-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-    .price { font-size: 16px; font-weight: 800; color: var(--text); }
-    .old-price { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
+    .price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+    .price { font-size: 15px; font-weight: 800; color: var(--text); }
+    .old-price { font-size: 11px; color: var(--muted); text-decoration: line-through; }
     .btn-mini {
       background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; flex-shrink: 0;
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; flex-shrink: 0;
     }
+
 
     /* =========================================================
        4. КНОПКИ, ПЛАВАЮЩАЯ КОРЗИНА И МОДАЛЬНЫЕ ОКНА
@@ -903,27 +910,30 @@
         catEl.innerHTML = "<div class='info-card' style='text-align:center;color:#6B7280;font-size:13px;'>По вашему запросу товаров пока нет</div>";
         return;
       }
+      const availableIdx = list.map(function (p, i) { return p.inStock && p.imgs && p.imgs.length ? i : -1; }).filter(function (i) { return i !== -1; });
+      const featuredIndex = availableIdx.length > 0 ? availableIdx[Math.floor(Math.random() * availableIdx.length)] : -1;
 
-      catEl.innerHTML = list.map(function (item) {
+      catEl.innerHTML = list.map(function (item, idx) {
         const info = getPricing(item);
         const isFav = favs.indexOf(item.id) !== -1;
+        const isFeatured = (idx === featuredIndex && list.length > 1);
         const saved = item.marketPrice && item.marketPrice > info.actual ? (item.marketPrice - info.actual) : 0;
 
         let badgeClass = "badge-left";
         let badgeText = item.badge || "В наличии";
         if (!item.inStock) {
           badgeClass = "badge-left soon";
-          badgeText = "Анонс";
+          badgeText = item.badge || "Закончились";
         } else if (info.isFlash) {
           badgeClass = "badge-left flash";
-          badgeText = "-" + item.flashDiscount + " ₽";
+          badgeText = "ТОВАР ДНЯ -" + item.flashDiscount + " ₽";
         }
 
         const photoHtml = item.imgs && item.imgs[0]
           ? "<img src='" + item.imgs[0] + "' alt='" + item.title + "' loading='lazy'>"
           : "<div class='no-photo'>ФОТО СКОРО</div>";
 
-        return "<div class='card" + (info.isFlash ? " flash-card" : "") + "' onclick='openProduct(" + item.id + ")'>" +
+        return "<div class='card" + (info.isFlash ? " flash-card" : "") + (isFeatured ? " featured-card" : "") + "' onclick='openProduct(" + item.id + ")'>" +
           "<div class='card-media'>" +
             photoHtml +
             "<span class='" + badgeClass + "'>" + badgeText + "</span>" +
@@ -947,6 +957,7 @@
           "</div>" +
         "</div>";
       }).join("");
+
     }
 
     // =========================================================
