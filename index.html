@@ -277,6 +277,23 @@
       padding: 8px 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: center;
     }
     .spot-btn.selected { background: #ECFDF5; border-color: var(--accent); color: var(--text); }
+        .opt-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .opt-pill {
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px;
+      padding: 7px 11px; font-size: 12px; font-weight: 600; color: var(--text); text-align: left;
+    }
+    .opt-pill.selected { background: #ECFDF5; border-color: var(--accent); color: #065F46; font-weight: 700; }
+
+    .color-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .color-row-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 6px 10px; text-align: left;
+    }
+    .color-row-btn.selected { background: #ECFDF5; border-color: var(--accent); }
+    .color-thumb { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; background: #fff; flex-shrink: 0; }
+    .color-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+
   </style>
 </head>
 <body>
@@ -579,6 +596,15 @@
           ["Вместимость", "1 карта впритык", "До 3 карт + экранирование", "До 3 банковских карт"],
           ["Цена в РФ", "700–900 ₽ (маркетплейсы)", "350 ₽ (CHRN Киров)", "Оригинал ~6 990 ₽"]
         ],
+                option1Label: "Материал",
+        option1: ["Эко-кожа", "Ткань TechWoven"],
+        option2Label: "Выберите цвет",
+        option2: [
+          { name: "Розовый", img: "500.png" },
+          { name: "Серый", img: "501.png" },
+          { name: "Белый", img: "502.png" }
+        ],
+
         desc: "• Материал: плотная износостойкая эко-кожа, ровная прошивка по краям\n• Защита карт: экранированный внутренний слой защищает банковские карты от размагничивания\n• Удобство: специальное окошко на задней стенке для быстрого извлечения карты большим пальцем\n• Совместимость: iPhone 12 / 13 / 14 / 15 / 16 и любые чехлы с кольцом MagSafe",
         reviews: [
           { name: "Егор", text: "в автобусе реально выручает не надо кошелек доставать магнит держит крепко" }
@@ -635,29 +661,7 @@
         ]
       },
       {
-        id: 7,
-        title: "Картхолдер MagSafe FineWoven (Ткань)",
-        cat: "Аксессуары",
-        price: 490,
-        flashDiscount: 0,
-        marketPrice: 990,
-        duoPrice: 420,
-        minOffer: 440,
-        inStock: true,
-        badge: "FINEWOVEN • 490₽",
-        subInfo: "Микротвил FineWoven • Усиленный магнит N52",
-        imgs: ["500.png"],
-        xray: [
-          ["Материал", "Дешёвый кожзам (облазит)", "Плотный микротвил FineWoven", "Apple FineWoven (68% вторсырьё)"],
-          ["Магниты и защита", "Слабые магниты, без защиты", "Усиленные N52 + экранирование", "N52 + NFC чип Локатора"],
-          ["Цена в РФ", "900–1 200 ₽ (маркетплейсы)", "490 ₽ (CHRN Киров)", "Оригинал Apple ~6 990 ₽"]
-        ],
-        desc: "• Материал: износостойкий текстиль FineWoven, приятный на ощупь и устойчивый к царапинам\n• Конструкция: усиленный ряд неодимовых магнитов — не слетает при убирании телефона в узкий карман\n• Экранирование: внутренняя защита от размагничивания банковских чипов\n• Совместимость: все модели iPhone с MagSafe (12–16 серии) и чехлы с поддержкой MagSafe",
-        reviews: [
-          { name: "Артем Кощеев", text: "тканевый намного приятнее в руке лежит и с чехлом не скользит" }
-        ]
-      },
-      {
+        
         id: 8,
         title: "Сетевое зарядное устройство 35W (2 USB-C)",
         cat: "Питание",
@@ -781,6 +785,9 @@
     let selectedSpot = "У Филармонии";
     let activeProduct = null;
     let negotiatedPrices = {}; // Запоминаем выторгованные цены
+    let selectedOpt1 = "";
+    let selectedOpt2 = "";
+
     let reqMode = "want";
 
     function openModal(id) { document.getElementById(id).style.display = "flex"; }
@@ -970,11 +977,30 @@
       const item = PRODUCTS.find(function (p) { return p.id === id; });
       if (!item) return;
       activeProduct = item;
+      selectedOpt1 = (item.option1 && item.option1.length > 0) ? item.option1[0] : "";
+      selectedOpt2 = (item.option2 && item.option2.length > 0) ? item.option2[0].name : "";
+
       const info = getPricing(item);
 
       const photosHtml = item.imgs && item.imgs.length
         ? "<div class='gallery'>" + item.imgs.map(function (src) { return "<img src='" + src + "' alt='" + item.title + "'>"; }).join("") + "</div>"
         : "";
+            let optionsHtml = "";
+      if (item.option1 && item.option1.length > 0) {
+        const pills1 = item.option1.map(function (v, i) {
+          return "<button type='button' class='opt-pill opt-group-1" + (i === 0 ? " selected" : "") + "' onclick='selectModelOpt(this)'>" + v + "</button>";
+        }).join("");
+        optionsHtml += "<div class='sec-lbl'>" + (item.option1Label || "Модель") + "</div><div class='opt-pills'>" + pills1 + "</div>";
+      }
+      if (item.option2 && item.option2.length > 0) {
+        const rows2 = item.option2.map(function (c, i) {
+          const thumb = c.img ? "<img class='color-thumb' src='" + c.img + "' alt='" + c.name + "'>" : "";
+          return "<button type='button' class='color-row-btn" + (i === 0 ? " selected" : "") + "' onclick=\"selectColorRow(this, '" + c.name + "', '" + (c.img || "") + "')\">" +
+            thumb + "<span class='color-name'>" + c.name + "</span>" +
+          "</button>";
+        }).join("");
+        optionsHtml += "<div class='sec-lbl'>" + (item.option2Label || "Выберите цвет") + "</div><div class='color-list'>" + rows2 + "</div>";
+      }
 
       const diff = item.marketPrice && item.marketPrice > info.actual ? (item.marketPrice - info.actual) : 0;
       const econHtml = diff > 0
@@ -1051,6 +1077,8 @@
         "</div>" +
         "<h2 style='margin:4px 0 6px;font-size:18px;'>" + item.title + "</h2>" +
         econHtml +
+        optionsHtml +
+
         actionsHtml +
         xrayHtml +
         "<div class='sec-lbl'>Описание и комплект</div>" +
@@ -1102,11 +1130,32 @@
       }
     }
 
+        function selectModelOpt(btn) {
+      selectedOpt1 = btn.innerText;
+      document.querySelectorAll(".opt-group-1").forEach(function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+    }
+
+    function selectColorRow(btn, name, imgSrc) {
+      selectedOpt2 = name;
+      document.querySelectorAll(".color-row-btn").forEach(function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      if (imgSrc) {
+        const firstImg = document.querySelector("#sheet-content .gallery img");
+        if (firstImg) firstImg.src = imgSrc;
+      }
+    }
+
+    function getFullProductTitle(baseTitle) {
+      const chosen = [selectedOpt1, selectedOpt2].filter(Boolean);
+      return baseTitle + (chosen.length ? " [" + chosen.join(", ") + "]" : "");
+    }
+
     function addToCart(id, price, note, isDiscounted) {
       const item = PRODUCTS.find(function (p) { return p.id === id; });
       const hasBargain = Boolean(negotiatedPrices[id]);
       cart.push({
-        title: item.title,
+        title: getFullProductTitle(item.title),
         price: price,
         note: note,
         noExtraBonus: Boolean(isDiscounted) || hasBargain
@@ -1118,7 +1167,7 @@
     function addDuoToCart(id) {
       const item = PRODUCTS.find(function (p) { return p.id === id; });
       cart.push({
-        title: item.title + " (2 шт. «Вдвоём с другом»)",
+        title: getFullProductTitle(item.title) + " (2 шт. «Вдвоём с другом»)",
         price: item.duoPrice * 2,
         note: "По " + item.duoPrice.toLocaleString("ru-RU") + " ₽ за шт.",
         noExtraBonus: true
