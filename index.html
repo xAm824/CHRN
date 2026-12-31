@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MAXI.STORE 43 — Отборная техника и стиль в Кирове</title>
+  <title>CHRN — Отборная техника и стиль в Кирове</title>
   <link rel="icon" type="image/png" href="logo.png">
 
   <!-- Безопасное подключение Telegram Mini App SDK -->
@@ -277,9 +277,10 @@
     <!-- 1. Статичная шапка -->
     <div class="header">
       <div class="brand">
-        <div class="logo"><img src="logo.png" alt="MAXI" onerror="this.parentNode.innerText='MAXI'"></div>
+       <div class="logo"><img src="logo.png" alt="CHRN" onerror="this.parentNode.innerText='CHRN'"></div>
         <div>
-          <div class="brand-name">MAXI.STORE 43</div>
+          <div class="brand-name">CHRN</div>
+
           <div class="brand-sub">Киров · Доставка по всей России (Авито / СДЭК)</div>
         </div>
       </div>
@@ -331,7 +332,7 @@
       <h2 style="margin:6px 0 8px;font-size:18px;">Как мы работаем</h2>
       <p style="margin:0 0 12px;font-size:13px;line-height:1.45;color:#4B5563;">Личная встреча в Кирове с проверкой перед оплатой (10 минут на тест). В другие города отправляем Авито Доставкой с проверкой в пункте выдачи.</p>
       <button type="button" class="btn-green" style="margin-bottom:8px;" onclick="openAvito()">Открыть профиль на Авито</button>
-      <button type="button" class="btn-dark" style="margin-bottom:8px;" onclick="openTgChat('Привет! Хочу уточнить наличие в MAXI.STORE 43')">Написать менеджеру @MaXiLaRd</button>
+      <button type="button" class="btn-dark" style="margin-bottom:8px;" onclick="openTgChat('Привет! Хочу уточнить наличие в CHRN')">Написать менеджеру @MaXiLaRd</button>
       <button type="button" class="btn-soft" onclick="openChannel()">Перейти в канал @Maxi_shop_lard</button>
     </div>
   </div>
@@ -968,7 +969,7 @@
 
       let baseSum = 0;
       let hasDiscounted = false;
-      let lines = ["Новый заказ с витрины MAXI.STORE 43 (Киров):", ""];
+      let lines = ["Новый заказ с витрины CHRN (Киров):", ""];
 
       cart.forEach(function (item, i) {
         baseSum += item.price;
@@ -1019,7 +1020,7 @@
         return;
       }
       const title = reqMode === "want"
-        ? "Заявка «Хочу видеть этот товар в MAXI.STORE 43»:"
+        ? "Заявка «Хочу видеть этот товар в CHRN»:"
         : "Запрос «Нашли дешевле на Ozon / WB / Авито»:";
       const priceLbl = reqMode === "want" ? "Желаемая цена: " : "Цена у конкурента: ";
       openTgChat(title + "\nТовар / ссылка: " + link + "\n" + priceLbl + (price || "не указана"));
