@@ -293,6 +293,45 @@
     .color-row-btn.selected { background: #ECFDF5; border-color: var(--accent); }
     .color-thumb { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; background: #fff; flex-shrink: 0; }
     .color-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+        /* Колесо удачи CHRN */
+    .wheel-banner {
+      background: linear-gradient(135deg, #111827 0%, #1F2937 100%);
+      color: #fff; border-radius: 14px; padding: 11px 13px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow); cursor: pointer;
+    }
+    .wheel-banner b { font-size: 13px; display: block; margin-bottom: 2px; }
+    .wheel-banner span { font-size: 11px; color: #10B981; font-weight: 600; }
+    .wheel-badge { background: #10B981; color: #fff; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 9px; flex-shrink: 0; }
+
+    .wheel-wrap { position: relative; width: 240px; height: 240px; margin: 14px auto; }
+    .wheel-pointer {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-top: 18px solid #EF4444; z-index: 5;
+    }
+    .wheel-disc {
+      width: 100%; height: 100%; border-radius: 50%; border: 6px solid #111827;
+      background: conic-gradient(
+        #10B981 0deg 72deg,
+        #F59E0B 72deg 144deg,
+        #3B82F6 144deg 216deg,
+        #8B5CF6 216deg 288deg,
+        #EF4444 288deg 360deg
+      );
+      transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.25, 1);
+      position: relative; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .wheel-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 52px; height: 52px; border-radius: 50%; background: #111827; color: #fff;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      border: 3px solid #fff; z-index: 4;
+    }
+    .wheel-legend { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; text-align: left; margin-top: 10px; }
+    .wl-row { display: flex; align-items: center; gap: 7px; background: var(--bg); padding: 5px 8px; border-radius: 8px; }
+    .wl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
 
   </style>
 </head>
@@ -305,7 +344,7 @@
         <div>
           <div class="brand-name">CHRN</div>
 
-          <div class="brand-sub">Киров · Доставка по всей России (Авито / СДЭК)</div>
+          <div class="brand-sub">Киров и вся РФ (Авито / СДЭК)</div>
         </div>
       </div>
       <div class="header-pills">
@@ -331,6 +370,15 @@
         <span>Написать заявку -></span>
       </button>
     </div>
+        <!-- Баннер Колеса удачи (1 попытка на человека) -->
+    <div class="wheel-banner" onclick="openWheelModal()">
+      <div>
+        <b id="wheel-banner-title">Испытай удачу в CHRN</b>
+        <span id="wheel-banner-sub">1 бесплатный спин: скидки и подарки к заказу -></span>
+      </div>
+      <div class="wheel-badge" id="wheel-banner-btn">КРУТИТЬ</div>
+    </div>
+
 
     <!-- 4. Поиск -->
     <div id="search-box" class="search-box">
@@ -461,6 +509,31 @@
       <button type="button" class="btn-green" onclick="sendReqToTg()">ОТПРАВИТЬ ЗАЯВКУ @MaXiLaRd</button>
     </div>
   </div>
+    <!-- Модальное окно: Колесо удачи -->
+  <div id="wheel-modal" class="modal-overlay center" onclick="closeModal('wheel-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()" style="text-align:center;">
+      <button type="button" class="modal-close" onclick="closeModal('wheel-modal')">✕</button>
+      <h2 style="margin:4px 0 4px;font-size:18px;">Колесо удачи CHRN</h2>
+      <p style="margin:0;font-size:12px;color:var(--muted);">1 попытка на аккаунт • Приз действует 24 часа</p>
+
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-disc" id="wheel-disc"></div>
+        <div class="wheel-center">CHRN</div>
+      </div>
+
+      <div class="wheel-legend">
+        <div class="wl-row"><span class="wl-dot" style="background:#10B981;"></span>Скидка 5% на заказ от 1 500 ₽</div>
+        <div class="wl-row"><span class="wl-dot" style="background:#F59E0B;"></span>Микрофибра в подарок к заказу от 700 ₽</div>
+        <div class="wl-row"><span class="wl-dot" style="background:#3B82F6;"></span>Подарочная упаковка 0 ₽ (вместо 150 ₽)</div>
+        <div class="wl-row"><span class="wl-dot" style="background:#8B5CF6;"></span>Скидка 100 ₽ на заказ от 1 200 ₽</div>
+        <div class="wl-row"><span class="wl-dot" style="background:#EF4444;"></span>Купон 150 ₽ на следующий заказ от 1 500 ₽</div>
+      </div>
+
+      <div id="wheel-result-box" style="display:none;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:11px;padding:10px;margin-top:12px;font-size:12.5px;font-weight:700;"></div>
+      <button type="button" class="btn-green" id="spin-btn" style="margin-top:12px;" onclick="spinWheel()">КРУТИТЬ КОЛЕСО</button>
+    </div>
+  </div>
 
   <!-- Модальное окно: Правила заказа и скидки -->
   <div id="rules-modal" class="modal-overlay" onclick="closeModal('rules-modal')">
@@ -473,7 +546,7 @@
         <div class="rev"><b>3. Один бонус на заказ:</b> На обычные товары действует одно предложение на выбор — промокод из <b>@Maxi_shop_lard</b> ИЛИ скидка 200 ₽ по рекомендации друга.</div>
         <div class="rev"><b>4. Вдвоём с другом:</b> При покупке 2 одинаковых позиций сразу включается специальная цена на каждую штуку.</div>
         <div class="rev"><b>5. Бронь 10% на 24 часа:</b> Фиксирует товар за вами. При неявке на встречу без предупреждения залог 10% не возвращается.</div>
-        <div class="rev"><b>6. Скидка 200 ₽ за отзыв:</b> После покупки оставьте честный отзыв в канале или на Авито — получите купон 200 ₽ на следующий заказ.</div>
+        <div class="rev"><b>6. Скидка 100 ₽ за отзыв:</b> После покупки оставьте честный отзыв в канале или на Авито — получите купон 100 ₽ на следующий заказ от 1 000 ₽.</div>
       </div>
     </div>
   </div>
@@ -484,7 +557,7 @@
     // =========================================================
     const SLASH = String.fromCharCode(47);
     const TG_MANAGER = "MaXiLaRd";            // Твой ник в Telegram для заказов
-    const TG_CHANNEL = "Maxi_shop_lard";      // Твой Telegram-канал
+    const TG_CHANNEL = "chrn_shop43";      // Твой Telegram-канал
     const AVITO_URL = "https:" + SLASH + SLASH + "www.avito.ru" + SLASH + "user" + SLASH + "f25c9e23fd2d0430b534fc368dcbc052" + SLASH + "profile?src=sharing";
 
     // Дневные промокоды (150-200 ₽ — оптимально для сохранения маржи)
@@ -787,6 +860,19 @@
     let negotiatedPrices = {}; // Запоминаем выторгованные цены
     let selectedOpt1 = "";
     let selectedOpt2 = "";
+        const WHEEL_PRIZES = [
+      { id: "pct5", title: "Скидка 5% на заказ от 1 500 ₽", minSum: 1500 },
+      { id: "fiber", title: "Микрофибра в подарок к заказу от 700 ₽", minSum: 700 },
+      { id: "pack0", title: "Подарочная упаковка 0 ₽ (вместо 150 ₽)", minSum: 0 },
+      { id: "rub100", title: "Скидка 100 ₽ на заказ от 1 200 ₽", minSum: 1200 },
+      { id: "next150", title: "Купон 150 ₽ на следующий заказ от 1 500 ₽", minSum: 0 }
+    ];
+    let wheelPrize = JSON.parse(localStorage.getItem("chrn_wheel_prize") || "null");
+    if (wheelPrize && Date.now() - wheelPrize.ts > 86400000) {
+      localStorage.removeItem("chrn_wheel_prize");
+      wheelPrize = null;
+    }
+    let isSpinning = false;
 
     let reqMode = "want";
 
@@ -820,16 +906,14 @@
     }
 
     // Расчёт честной цены (с учётом Товара дня или торга)
-    function getPricing(item) {
+      function getPricing(item) {
       const isFlash = item.inStock && item.flashDiscount && item.flashDiscount > 0;
       if (isFlash) {
         return { actual: Math.max(0, item.price - item.flashDiscount), strike: item.price, isFlash: true };
       }
-      if (negotiatedPrices[item.id]) {
-        return { actual: negotiatedPrices[item.id], strike: item.price, isFlash: false };
-      }
-      return { actual: item.price, strike: item.marketPrice || 0, isFlash: false };
+      return { actual: item.price, strike: 0, isFlash: false };
     }
+
 
     // Таймер до конца дня для раздела "Товар дня"
     function startFlashTimer() {
@@ -1011,24 +1095,11 @@
       let actionsHtml = "";
       if (item.inStock) {
         actionsHtml =
-          "<div class='action-grid" + (info.isFlash ? " single" : "") + "'>" +
+          "<div class='action-grid single'>" +
             "<button type='button' class='mini-action' onclick='addDuoToCart(" + item.id + ")'>" +
-              "<b>Вдвоём с другом</b>" +
-              "<span>По " + item.duoPrice.toLocaleString("ru-RU") + " ₽/шт при покупке 2 шт.</span>" +
+              "<b>Вдвоём с другом — выгода на 2 шт.</b>" +
+              "<span>По " + item.duoPrice.toLocaleString("ru-RU") + " ₽/шт при покупке 2 штук сразу</span>" +
             "</button>" +
-            (info.isFlash ? "" :
-              "<button type='button' class='mini-action' onclick='toggleBargain()'>" +
-                "<b>Предложить свою цену</b>" +
-                "<span>Онлайн-торг без воды</span>" +
-              "</button>") +
-          "</div>" +
-          "<div class='bargain-panel' id='bargain-panel'>" +
-            "<div style='font-size:11.5px;color:#4B5563;margin-bottom:6px;'>Введите сумму, за которую готовы забрать сегодня в Кирове:</div>" +
-            "<div style='display:flex;gap:6px;'>" +
-              "<input type='number' id='bargain-input' class='field-input' placeholder='Например: " + item.minOffer + "'>" +
-              "<button type='button' class='btn-dark' style='width:auto;padding:0 14px;' onclick='checkBargain()'>ОК</button>" +
-            "</div>" +
-            "<div id='bargain-msg' style='font-size:11.5px;margin-top:6px;'></div>" +
           "</div>";
       }
 
@@ -1045,7 +1116,7 @@
 
       const revsHtml = item.reviews && item.reviews.length > 0
         ? item.reviews.map(function (r) { return "<div class='rev'><b>" + r.name + " · ★★★★★</b><div>" + r.text + "</div></div>"; }).join("")
-        : "<div style='font-size:12px;color:#6B7280;'>Пока нет отзывов — оставьте первый после покупки и получите скидку 200 ₽ на следующий заказ!</div>";
+        : "<div style='font-size:12px;color:#6B7280;'>Пока нет отзывов — оставьте первый после покупки и получите скидку 100 ₽ на следующий заказ от 1 000 ₽!</div>";
 
       // Кнопки покупки внизу карточки (с бронью 10%)
       let footerHtml = "";
@@ -1209,6 +1280,47 @@
       openModal("checkout-modal");
     }
 
+       function updateWheelBanner() {
+      if (wheelPrize) {
+        document.getElementById("wheel-banner-title").innerText = "Ваш приз: " + wheelPrize.title;
+        document.getElementById("wheel-banner-sub").innerText = "Применится в корзине автоматически (24 ч)";
+        document.getElementById("wheel-banner-btn").innerText = "ОТКРЫТЬ";
+      }
+    }
+
+    function openWheelModal() {
+      if (wheelPrize) {
+        document.getElementById("spin-btn").style.display = "none";
+        const resBox = document.getElementById("wheel-result-box");
+        resBox.style.display = "block";
+        resBox.innerText = "Ваш приз: " + wheelPrize.title + " — он уже активирован для корзины!";
+      }
+      openModal("wheel-modal");
+    }
+
+    function spinWheel() {
+      if (wheelPrize || isSpinning) return;
+      isSpinning = true;
+      document.getElementById("spin-btn").disabled = true;
+
+      const idx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+      const sectorCenter = idx * 72 + 36;
+      const deg = 1800 + (360 - sectorCenter);
+      document.getElementById("wheel-disc").style.transform = "rotate(" + deg + "deg)";
+
+      setTimeout(function () {
+        isSpinning = false;
+        wheelPrize = { id: WHEEL_PRIZES[idx].id, title: WHEEL_PRIZES[idx].title, minSum: WHEEL_PRIZES[idx].minSum, ts: Date.now() };
+        localStorage.setItem("chrn_wheel_prize", JSON.stringify(wheelPrize));
+        updateWheelBanner();
+
+        document.getElementById("spin-btn").style.display = "none";
+        const resBox = document.getElementById("wheel-result-box");
+        resBox.style.display = "block";
+        resBox.innerText = "Поздравляем! Выпал приз: " + wheelPrize.title;
+      }, 3900);
+    }
+
     function renderCheckout() {
       const box = document.getElementById("checkout-items");
       let baseSum = 0;
@@ -1234,18 +1346,36 @@
       const packChecked = document.getElementById("opt-pack").checked;
       document.getElementById("pack-details-box").style.display = packChecked ? "block" : "none";
 
-      document.getElementById("bonus-locked-msg").style.display = hasDiscounted ? "block" : "none";
-      document.getElementById("bonus-inputs-box").style.display = hasDiscounted ? "none" : "flex";
+      const hasBonusSource = hasDiscounted || Boolean(wheelPrize);
+      const lockMsg = document.getElementById("bonus-locked-msg");
+      if (wheelPrize && !hasDiscounted) {
+        lockMsg.style.display = "block";
+        lockMsg.innerText = "Применён приз из Колеса удачи: " + wheelPrize.title + (wheelPrize.minSum > 0 ? " (действует от " + wheelPrize.minSum + " ₽)" : "");
+      } else if (hasDiscounted) {
+        lockMsg.style.display = "block";
+        lockMsg.innerText = "В корзине есть товар по спеццене («Товар дня» или комплект) — дополнительные бонусы не суммируются.";
+      } else {
+        lockMsg.style.display = "none";
+      }
+      document.getElementById("bonus-inputs-box").style.display = hasBonusSource ? "none" : "flex";
 
       let finalSum = baseSum;
-      if (packChecked) finalSum += 150;
+      if (packChecked) {
+        const freePack = wheelPrize && !hasDiscounted && wheelPrize.id === "pack0";
+        if (!freePack) finalSum += 150;
+      }
       if (document.getElementById("opt-vip").checked) finalSum += 290;
 
       if (!hasDiscounted) {
-        const code = document.getElementById("promo-input").value.trim().toUpperCase();
-        const ref = document.getElementById("ref-input").value.trim();
-        if (PROMO_CODES[code]) finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
-        else if (ref.length >= 3) finalSum = Math.max(0, finalSum - 200);
+        if (wheelPrize) {
+          if (wheelPrize.id === "pct5" && baseSum >= 1500) finalSum = Math.max(0, finalSum - Math.round(baseSum * 0.05));
+          if (wheelPrize.id === "rub100" && baseSum >= 1200) finalSum = Math.max(0, finalSum - 100);
+        } else {
+          const code = document.getElementById("promo-input").value.trim().toUpperCase();
+          const ref = document.getElementById("ref-input").value.trim();
+          if (PROMO_CODES[code]) finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
+          else if (ref.length >= 3) finalSum = Math.max(0, finalSum - 200);
+        }
       }
 
       document.getElementById("confirm-order-btn").innerText = "ОФОРМИТЬ В ТГ @" + TG_MANAGER + " (" + finalSum.toLocaleString("ru-RU") + " ₽)";
@@ -1271,8 +1401,8 @@
       const priceIn = document.getElementById("req-price");
 
       if (mode === "want") {
-        desc.innerText = "Напишите, какой гаджет, одежду или аксессуар вы хотите видеть в наличии в Кирове и за какую цену готовы забрать.";
-        linkIn.placeholder = "Название модели (например: наушники или худи)";
+        desc.innerText = "Напишите, какой гаджет или аксессуар вы хотите видеть в наличии в Кирове и за какую цену готовы забрать.";
+        linkIn.placeholder = "Название модели (например: наушники или часы)";
         priceIn.placeholder = "За какую цену готовы забрать? (₽)";
       } else {
         desc.innerText = "Нашли такой же товар в таком же качестве дешевле на Ozon, WB или Авито? Скиньте ссылку и цену — обсудим скидку по факту.";
@@ -1286,13 +1416,70 @@
 
       let baseSum = 0;
       let hasDiscounted = false;
-      let lines = ["Новый заказ с витрины CHRN (Киров):", ""];
+      let lines = ["Новый заказ с витрины CHRN (Киров / РФ):", ""];
 
       cart.forEach(function (item, i) {
         baseSum += item.price;
         if (item.noExtraBonus) hasDiscounted = true;
         lines.push((i + 1) + ". " + item.title + " — " + item.price.toLocaleString("ru-RU") + " ₽ (" + item.note + ")");
       });
+
+      let finalSum = baseSum;
+      if (baseSum >= 5000) lines.push("Подарок от 5 000 ₽: Картхолдер MagSafe (0 ₽)");
+
+      if (document.getElementById("opt-pack").checked) {
+        const freePack = wheelPrize && !hasDiscounted && wheelPrize.id === "pack0";
+        if (freePack) {
+          lines.push("Подарочная упаковка: 0 ₽ (по Колесу удачи)");
+        } else {
+          finalSum += 150;
+          lines.push("Подарочная упаковка (+150 ₽)");
+        }
+        const packNote = document.getElementById("pack-note").value.trim();
+        if (packNote) lines.push("Текст открытки: " + packNote);
+      }
+
+      if (document.getElementById("opt-vip").checked) {
+        finalSum += 290;
+        lines.push("VIP-гарантия 6 мес. + закрытый ТГК (+290 ₽)");
+      }
+
+      if (!hasDiscounted) {
+        if (wheelPrize) {
+          if (wheelPrize.id === "pct5" && baseSum >= 1500) {
+            const disc = Math.round(baseSum * 0.05);
+            finalSum = Math.max(0, finalSum - disc);
+            lines.push("Колесо удачи (Скидка 5% от 1 500 ₽): -" + disc + " ₽");
+          } else if (wheelPrize.id === "fiber" && baseSum >= 700) {
+            lines.push("Колесо удачи: Микрофибра в подарок (от 700 ₽)");
+          } else if (wheelPrize.id === "rub100" && baseSum >= 1200) {
+            finalSum = Math.max(0, finalSum - 100);
+            lines.push("Колесо удачи (Скидка 100 ₽ от 1 200 ₽): -100 ₽");
+          } else if (wheelPrize.id === "next150") {
+            lines.push("Колесо удачи: Купон 150 ₽ на следующий заказ от 1 500 ₽");
+          }
+        } else {
+          const code = document.getElementById("promo-input").value.trim().toUpperCase();
+          const ref = document.getElementById("ref-input").value.trim();
+          if (PROMO_CODES[code]) {
+            finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
+            lines.push("Промокод " + code + ": -" + PROMO_CODES[code] + " ₽");
+          } else if (ref.length >= 3) {
+            finalSum = Math.max(0, finalSum - 200);
+            lines.push("Бонус по рекомендации друга: " + ref + " (-200 ₽)");
+          }
+        }
+      }
+
+      const note = document.getElementById("order-note").value.trim();
+      lines.push("");
+      lines.push("Способ получения: " + selectedSpot);
+      if (note) lines.push("Комментарий: " + note);
+      lines.push("ИТОГО: " + finalSum.toLocaleString("ru-RU") + " ₽");
+
+      openTgChat(lines.join("\n"));
+    }
+
 
       let finalSum = baseSum;
       if (baseSum >= 5000) lines.push("Подарок от 5 000 ₽: Картхолдер MagSafe (0 ₽)");
@@ -1329,7 +1516,7 @@
       openTgChat(lines.join("\n"));
     }
 
-    function sendReqToTg() {
+      function sendReqToTg() {
       const link = document.getElementById("req-link").value.trim();
       const price = document.getElementById("req-price").value.trim();
       if (!link) {
@@ -1348,6 +1535,11 @@
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
+     updateWheelBanner();
+     startFlashTimer();
+     renderCats();
+     renderCatalog();
+    
     startFlashTimer();
     renderCats();
     renderCatalog();
