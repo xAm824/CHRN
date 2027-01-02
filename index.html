@@ -404,7 +404,8 @@
       <h2 style="margin:6px 0 8px;font-size:18px;">Как мы работаем</h2>
       <p style="margin:0 0 12px;font-size:13px;line-height:1.45;color:#4B5563;">Личная встреча в Кирове с проверкой перед оплатой (10 минут на тест). В другие города отправляем Авито Доставкой с проверкой в пункте выдачи.</p>
       <button type="button" class="btn-green" style="margin-bottom:8px;" onclick="openAvito()">Открыть профиль на Авито</button>
-      <button type="button" class="btn-dark" style="margin-bottom:8px;" onclick="openTgChat('Привет! Хочу уточнить наличие в CHRN')">Написать менеджеру @MaXiLaRd</button>
+      <button type="button" class="btn-dark" style="margin-bottom:8px;" onclick="openTgChat('')">Написать менеджеру @MaXiLaRd</button>
+
       <button type="button" class="btn-soft" onclick="openChannel()">Перейти в канал @Maxi_shop_lard</button>
     </div>
   </div>
@@ -474,7 +475,7 @@
       </div>
       <div id="bonus-inputs-box" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
         <input type="text" id="promo-input" class="field-input" placeholder="Промокод из @Maxi_shop_lard">
-        <input type="text" id="ref-input" class="field-input" placeholder="ИЛИ ник друга (@username — скидка 200 ₽)">
+        <input type="text" id="ref-input" class="field-input" placeholder="ИЛИ ник друга (@username — скидка 100 ₽ от 1 000 ₽)">
       </div>
 
       <div class="sec-lbl">Способ получения (Киров или РФ)</div>
@@ -543,7 +544,7 @@
       <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#374151;line-height:1.45;">
         <div class="rev"><b>1. Проверка перед оплатой:</b> Встречаемся в Кирове, вскрываем упаковку, тестируете 10 минут — платите только если всё устраивает.</div>
         <div class="rev"><b>2. Товар дня:</b> Честная скидка прямо от базовой цены витрины. На акционные позиции торг и промокоды не действуют.</div>
-        <div class="rev"><b>3. Один бонус на заказ:</b> На обычные товары действует одно предложение на выбор — промокод из <b>@Maxi_shop_lard</b> ИЛИ скидка 200 ₽ по рекомендации друга.</div>
+        <div class="rev"><b>3. Один бонус на заказ:</b> На обычные товары действует одно предложение на выбор — приз из Колеса удачи, промокод из нашего канала ИЛИ <b>скидка 100 ₽ за друга</b> (действует, когда друг оформит заказ на сумму от 1 000 ₽).</div>
         <div class="rev"><b>4. Вдвоём с другом:</b> При покупке 2 одинаковых позиций сразу включается специальная цена на каждую штуку.</div>
         <div class="rev"><b>5. Бронь 10% на 24 часа:</b> Фиксирует товар за вами. При неявке на встречу без предупреждения залог 10% не возвращается.</div>
         <div class="rev"><b>6. Скидка 100 ₽ за отзыв:</b> После покупки оставьте честный отзыв в канале или на Авито — получите купон 100 ₽ на следующий заказ от 1 000 ₽.</div>
@@ -896,14 +897,18 @@
       }
     }
 
-    function openTgChat(text) {
+      function openTgChat(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
       const url = "https:" + SLASH + SLASH + "t.me" + SLASH + TG_MANAGER + "?text=" + encodeURIComponent(text);
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
         window.Telegram.WebApp.openTelegramLink(url);
       } else {
-        window.location.href = url;
+        window.open(url, "_blank");
       }
     }
+
 
     // Расчёт честной цены (с учётом Товара дня или торга)
       function getPricing(item) {
@@ -1374,7 +1379,7 @@
           const code = document.getElementById("promo-input").value.trim().toUpperCase();
           const ref = document.getElementById("ref-input").value.trim();
           if (PROMO_CODES[code]) finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
-          else if (ref.length >= 3) finalSum = Math.max(0, finalSum - 200);
+          else if (ref.length >= 3 && baseSum >= 1000) finalSum = Math.max(0, finalSum - 100);
         }
       }
 
@@ -1464,11 +1469,9 @@
           if (PROMO_CODES[code]) {
             finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
             lines.push("Промокод " + code + ": -" + PROMO_CODES[code] + " ₽");
-          } else if (ref.length >= 3) {
-            finalSum = Math.max(0, finalSum - 200);
-            lines.push("Бонус по рекомендации друга: " + ref + " (-200 ₽)");
-          }
-        }
+          } else if (ref.length >= 3 && baseSum >= 1000) {
+       finalSum = Math.max(0, finalSum - 100);
+       lines.push("Бонус за друга (" + ref + ", при заказе друга от 1 000 ₽): -100 ₽");
       }
 
       const note = document.getElementById("order-note").value.trim();
