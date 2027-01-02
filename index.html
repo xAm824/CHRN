@@ -1470,9 +1470,11 @@
           if (PROMO_CODES[code]) {
             finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
             lines.push("Промокод " + code + ": -" + PROMO_CODES[code] + " ₽");
-          } else if (ref.length >= 3 && baseSum >= 1000) {
-       finalSum = Math.max(0, finalSum - 100);
-       lines.push("Бонус за друга (" + ref + ", при заказе друга от 1 000 ₽): -100 ₽");
+            } else if (ref.length >= 3 && baseSum >= 1000) {
+            finalSum = Math.max(0, finalSum - 100);
+            lines.push("Бонус за друга (" + ref + ", при заказе друга от 1 000 ₽): -100 ₽");
+          }
+        }
       }
 
       const note = document.getElementById("order-note").value.trim();
