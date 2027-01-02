@@ -1481,41 +1481,6 @@
     }
 
 
-      let finalSum = baseSum;
-      if (baseSum >= 5000) lines.push("Подарок от 5 000 ₽: Картхолдер MagSafe (0 ₽)");
-
-      if (document.getElementById("opt-pack").checked) {
-        finalSum += 150;
-        const packNote = document.getElementById("pack-note").value.trim();
-        lines.push("Подарочная упаковка (+150 ₽)" + (packNote ? " | Открытка: " + packNote : ""));
-      }
-
-      if (document.getElementById("opt-vip").checked) {
-        finalSum += 290;
-        lines.push("VIP-гарантия 6 мес. + закрытый ТГК (+290 ₽)");
-      }
-
-      if (!hasDiscounted) {
-        const code = document.getElementById("promo-input").value.trim().toUpperCase();
-        const ref = document.getElementById("ref-input").value.trim();
-        if (PROMO_CODES[code]) {
-          finalSum = Math.max(0, finalSum - PROMO_CODES[code]);
-          lines.push("Промокод " + code + ": -" + PROMO_CODES[code] + " ₽");
-        } else if (ref.length >= 3) {
-          finalSum = Math.max(0, finalSum - 200);
-          lines.push("Бонус по рекомендации друга: " + ref + " (-200 ₽)");
-        }
-      }
-
-      const note = document.getElementById("order-note").value.trim();
-      lines.push("");
-      lines.push("Способ получения: " + selectedSpot);
-      if (note) lines.push("Комментарий: " + note);
-      lines.push("ИТОГО: " + finalSum.toLocaleString("ru-RU") + " ₽");
-
-      openTgChat(lines.join("\n"));
-    }
-
       function sendReqToTg() {
       const link = document.getElementById("req-link").value.trim();
       const price = document.getElementById("req-price").value.trim();
